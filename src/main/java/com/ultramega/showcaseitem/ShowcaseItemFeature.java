@@ -8,6 +8,8 @@ import java.util.List;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import fuzs.overflowingbars.OverflowingBars;
+import fuzs.overflowingbars.config.ClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -157,13 +159,10 @@ public class ShowcaseItemFeature {
 
             float shift = mc.font.width(before) + extraShift;
 
-            // Fix y-shift if overflowingbars is installed
-            if (ModList.get().isLoaded("overflowingbars")) {
-                Player player = Minecraft.getInstance().player;
-                if (player != null) {
-                    y += player.getAbsorptionAmount() > 10.0F ? 10 : 0;
-                    y += player.getArmorValue() > 0.5F ? 10 : 0;
-                }
+            Player player = mc.player;
+            if (player != null && ModList.get().isLoaded("overflowingbars") && OverflowingBarsCompat.shouldApplyOffset()) {
+                y += player.getAbsorptionAmount() > 10.0F ? 10 : 0;
+                y += player.getArmorValue() > 0.5F ? 10 : 0;
             }
 
             if (a > 0) {
@@ -183,6 +182,13 @@ public class ShowcaseItemFeature {
 
                 alphaValue = 1F;
             }
+        }
+    }
+
+    private static final class OverflowingBarsCompat {
+        private static boolean shouldApplyOffset() {
+            ClientConfig.ArmorRowConfig armorConfig = OverflowingBars.CONFIG.get(ClientConfig.class).armor;
+            return !armorConfig.moveChatAboveArmor;
         }
     }
 
