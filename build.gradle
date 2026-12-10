@@ -2,8 +2,8 @@ plugins {
     id 'java-library'
     id 'maven-publish'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.141'
-    id 'me.modmuss50.mod-publish-plugin' version '1.0.0'
+    id 'net.neoforged.moddev' version '2.0.150'
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -15,6 +15,10 @@ group = mod_group_id
 
 repositories {
     mavenLocal()
+    maven {
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
 }
 
 base {
@@ -71,7 +75,8 @@ configurations {
 }
 
 dependencies {
-
+    compileOnly "curse.maven:overflowing-bars-852662:${overflowing_bars_version}"
+    compileOnly "curse.maven:puzzles-lib-495476:${puzzles_lib_version}"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -121,11 +126,15 @@ publishMods {
         projectId = "627196"
         minecraftVersions.add(minecraft_version)
         displayName = file.map { it.asFile.name }
+        optional("overflowing-bars")
+        client = true
+        server = true
     }
 
     modrinth {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN")
         projectId = "P5Jjjezm"
         minecraftVersions.add(minecraft_version)
+        optional("overflowing-bars")
     }
 }

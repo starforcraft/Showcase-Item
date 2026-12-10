@@ -9,6 +9,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import fuzs.overflowingbars.common.OverflowingBars;
+import fuzs.overflowingbars.common.config.ClientConfig;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -99,7 +101,7 @@ public class ShowcaseItemFeatureClient {
                 }
             }
 
-            final Slot slot = gui.getSlotUnderMouse();
+            final Slot slot = gui.getHoveredSlot();
             if (slot != null) {
                 final ItemStack stack = slot.getItem();
 
@@ -134,12 +136,9 @@ public class ShowcaseItemFeatureClient {
             final float shift = mc.font.width(before) + extraShift;
             final Player player = mc.player;
 
-            // Fix y-shift if overflowingbars is installed
-            if (ModList.get().isLoaded("overflowingbars")) {
-                if (player != null) {
-                    renderY += player.getAbsorptionAmount() > 10.0F ? 10 : 0;
-                    renderY += player.getArmorValue() > 0.5F ? 10 : 0;
-                }
+            if (player != null && ModList.get().isLoaded("overflowingbars") && OverflowingBarsCompat.shouldApplyOffset()) {
+                renderY += player.getAbsorptionAmount() > 10.0F ? 10 : 0;
+                renderY += player.getArmorValue() > 0.5F ? 10 : 0;
             }
 
             if (opacity > 0) {
@@ -153,6 +152,13 @@ public class ShowcaseItemFeatureClient {
 
                 graphics.pose().popMatrix();
             }
+        }
+    }
+
+    private static final class OverflowingBarsCompat {
+        private static boolean shouldApplyOffset() {
+            final ClientConfig.ArmorRowConfig armorConfig = OverflowingBars.CONFIG.get(ClientConfig.class).armor;
+            return !armorConfig.moveChatAboveArmor;
         }
     }
 
